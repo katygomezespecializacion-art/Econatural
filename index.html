@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#fff9f0">
+<title>EcoAprendizaje</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --sky:#e8f4ff;--green:#2ecc71;--green2:#27ae60;--blue:#3498db;--blue2:#2980b9;
+  --yellow:#f9ca24;--orange:#f0932b;--red:#eb4d4b;--purple:#6c5ce7;
+  --bg:#fff9f0;--white:#ffffff;--text:#2d3436;--muted:#636e72;
+  --card-r:20px;--shadow:0 4px 20px rgba(0,0,0,0.10);--shadow-lg:0 8px 32px rgba(0,0,0,0.15);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);}
+#app{height:100vh;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+.scroll-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px;}
+::-webkit-scrollbar{width:0;}
+
+/* ===== SPLASH ===== */
+#s-splash{
+  background:linear-gradient(160deg,#74ebd5 0%,#9face6 100%);
+  align-items:center;justify-content:center;text-align:center;padding:32px 24px;
+}
+.splash-circle{
+  width:150px;height:150px;border-radius:50%;
+  background:linear-gradient(135deg,#fff 0%,#e0f7fa 100%);
+  box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:72px;margin:0 auto 24px;
+  animation:bounce 2s ease-in-out infinite;
+}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.splash-title{font-family:'Fredoka One',cursive;font-size:40px;color:#fff;text-shadow:2px 3px 0 rgba(0,0,0,0.15);margin-bottom:8px;}
+.splash-sub{font-size:16px;color:rgba(255,255,255,0.9);font-weight:600;margin-bottom:10px;}
+.splash-grade{background:rgba(255,255,255,0.25);border-radius:30px;padding:5px 18px;font-size:13px;color:#fff;font-weight:700;display:inline-block;margin-bottom:32px;}
+.btn-splash{
+  background:#fff;color:#2ecc71;border:none;border-radius:50px;
+  font-family:'Fredoka One',cursive;font-size:22px;
+  padding:14px 48px;cursor:pointer;
+  box-shadow:0 6px 0 rgba(0,0,0,0.15);
+  transition:transform .1s,box-shadow .1s;
+}
+.btn-splash:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,0.15);}
+
+/* ===== HEADER ===== */
+.top-header{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px 10px;
+  background:var(--white);
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  flex-shrink:0;z-index:10;
+}
+.btn-back{
+  width:40px;height:40px;border-radius:50%;border:none;
+  background:var(--bg);font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  transition:transform .1s;flex-shrink:0;
+}
+.btn-back:active{transform:scale(0.93);}
+.header-title{font-family:'Fredoka One',cursive;font-size:20px;color:var(--text);}
+.header-badge{margin-left:auto;background:var(--yellow);color:#5a3e00;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:800;}
+
+/* ===== MENU ===== */
+#s-menu{background:var(--bg);}
+.menu-top{
+  background:linear-gradient(135deg,#74ebd5,#9face6);
+  padding:20px 20px 28px;flex-shrink:0;
+}
+.menu-greeting{font-size:14px;color:rgba(255,255,255,0.85);font-weight:600;}
+.menu-title{font-family:'Fredoka One',cursive;font-size:26px;color:#fff;margin:2px 0 12px;}
+.prog-wrap{background:rgba(255,255,255,0.3);border-radius:20px;height:10px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:20px;background:#fff;transition:width .5s ease;}
+.prog-txt{font-size:12px;color:rgba(255,255,255,0.9);font-weight:700;margin-top:5px;}
+.menu-body{padding:16px 14px;flex:1;overflow-y:auto;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.menu-card{
+  background:var(--white);border-radius:var(--card-r);padding:18px 12px;
+  text-align:center;cursor:pointer;border:none;
+  box-shadow:var(--shadow);
+  transition:transform .1s,box-shadow .1s;
+  border-bottom:4px solid transparent;
+  position:relative;overflow:hidden;
+}
+.menu-card:active{transform:scale(0.96);box-shadow:var(--shadow);}
+.menu-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;}
+.mc-water::before{background:linear-gradient(90deg,#3498db,#74ebd5);}
+.mc-eco::before{background:linear-gradient(90deg,#2ecc71,#badc58);}
+.mc-quiz::before{background:linear-gradient(90deg,#f9ca24,#f0932b);}
+.mc-drag::before{background:linear-gradient(90deg,#6c5ce7,#a29bfe);}
+.mc-icon{font-size:44px;margin-bottom:8px;display:block;}
+.mc-label{font-family:'Fredoka One',cursive;font-size:15px;color:var(--text);line-height:1.2;margin-bottom:6px;}
+.mc-tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800;}
+.tag-blue{background:#e8f4ff;color:var(--blue2);}
+.tag-green{background:#e8fdf1;color:var(--green2);}
+.tag-yellow{background:#fff9db;color:#a07800;}
+.tag-purple{background:#f0eeff;color:var(--purple);}
+.menu-tip{background:linear-gradient(135deg,#fff9db,#fff3cd);border-radius:14px;padding:14px 16px;border-left:4px solid var(--yellow);font-size:13px;color:#7a5700;line-height:1.5;}
+
+/* ===== AGUA ===== */
+#s-agua{background:var(--bg);}
+.agua-banner{background:linear-gradient(135deg,#3498db,#74ebd5);padding:16px 20px;flex-shrink:0;}
+.banner-chip{background:rgba(255,255,255,0.25);border-radius:20px;padding:3px 12px;font-size:11px;color:#fff;font-weight:700;display:inline-block;margin-bottom:6px;}
+.agua-banner p{font-size:13px;color:rgba(255,255,255,0.92);line-height:1.5;font-weight:600;}
+.cycle-svg-wrap{padding:16px 16px 0;}
+.cycle-svg-wrap svg{width:100%;border-radius:16px;box-shadow:var(--shadow);}
+.etapas-section{padding:16px 16px 0;}
+.section-title{font-family:'Fredoka One',cursive;font-size:18px;color:var(--text);margin-bottom:10px;}
+.etapa-card{
+  background:var(--white);border-radius:16px;padding:14px 16px;
+  display:flex;align-items:flex-start;gap:12px;margin-bottom:10px;
+  box-shadow:var(--shadow);border-left:5px solid transparent;
+}
+.etapa-ev{border-color:var(--orange);}
+.etapa-co{border-color:var(--blue);}
+.etapa-pr{border-color:var(--purple);}
+.etapa-es{border-color:var(--green);}
+.etapa-ico{font-size:32px;flex-shrink:0;}
+.etapa-name{font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:3px;}
+.etapa-ev .etapa-name{color:var(--orange);}
+.etapa-co .etapa-name{color:var(--blue);}
+.etapa-pr .etapa-name{color:var(--purple);}
+.etapa-es .etapa-name{color:var(--green2);}
+.etapa-desc{font-size:13px;color:var(--muted);line-height:1.5;}
+.btn-act{
+  display:block;margin:16px 16px 0;
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  color:#fff;border:none;border-radius:50px;
+  font-family:'Fredoka One',cursive;font-size:18px;
+  padding:14px;cursor:pointer;text-align:center;
+  box-shadow:0 5px 0 rgba(41,128,185,0.4);
+  transition:transform .1s,box-shadow .1s;
+}
+.btn-act:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(41,128,185,0.4);}
+.btn-act.green{background:linear-gradient(135deg,var(--green),var(--green2));box-shadow:0 5px 0 rgba(39,174,96,0.4);}
+.btn-act.orange{background:linear-gradient(135deg,var(--orange),#e55a00);box-shadow:0 5px 0 rgba(230,100,0,0.4);}
+
+/* ===== SECUENCIA ===== */
+#s-secuencia{background:var(--bg);}
+.seq-tip{background:linear-gradient(135deg,#e8f4ff,#dceeff);border-radius:14px;margin:14px 16px 0;padding:12px 14px;font-size:13px;color:var(--blue2);font-weight:700;line-height:1.5;}
+.seq-board{padding:10px 16px 0;display:flex;flex-direction:column;gap:10px;}
+.seq-item{
+  background:var(--white);border-radius:14px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:var(--shadow);
+  border:2.5px solid transparent;
+  cursor:grab;user-select:none;
+  transition:border-color .2s,background .2s,transform .1s;
+}
+.seq-item.dragging{opacity:0.45;transform:scale(0.97);}
+.seq-item.drag-over{border-color:var(--blue);background:#e8f4ff;}
+.seq-item.correct{border-color:var(--green);background:#e8fdf1;}
+.seq-item.wrong{border-color:var(--red);background:#fff0f0;}
+.seq-num{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;font-size:15px;flex-shrink:0;
+}
+.seq-emoji{font-size:24px;flex-shrink:0;}
+.seq-txt{font-size:15px;font-weight:700;}
+.btn-verify{
+  display:block;margin:14px 16px 0;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:#fff;border:none;border-radius:50px;
+  font-family:'Fredoka One',cursive;font-size:18px;
+  padding:14px;cursor:pointer;text-align:center;
+  box-shadow:0 5px 0 rgba(39,174,96,0.4);
+  transition:transform .1s,box-shadow .1s;
+}
+.btn-verify:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(39,174,96,0.4);}
+.feedback-box{margin:12px 16px 0;padding:14px 16px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.5;display:none;}
+.fb-ok{background:#e8fdf1;color:var(--green2);border:2px solid var(--green);}
+.fb-bad{background:#fff0f0;color:var(--red);border:2px solid var(--red);}
+.feedback-box.show{display:block;}
+.btn-reset{display:block;margin:10px 16px 0;background:#f1f2f6;color:var(--muted);border:none;border-radius:50px;font-family:'Fredoka One',cursive;font-size:16px;padding:12px;cursor:pointer;text-align:center;}
+
+/* ===== ECO ===== */
+#s-eco{background:var(--bg);}
+.eco-banner{background:linear-gradient(135deg,#2ecc71,#badc58);padding:16px 20px;flex-shrink:0;}
+.eco-tabs{display:flex;gap:8px;padding:12px 16px 0;flex-shrink:0;}
+.eco-tab{
+  flex:1;padding:11px;border-radius:12px;border:2.5px solid #e0e0e0;
+  background:var(--white);font-family:'Fredoka One',cursive;font-size:15px;
+  cursor:pointer;transition:all .2s;color:var(--muted);
+}
+.eco-tab.active-bio{border-color:var(--green);background:#e8fdf1;color:var(--green2);}
+.eco-tab.active-abio{border-color:var(--blue);background:#e8f4ff;color:var(--blue2);}
+.eco-panel{padding:12px 16px 0;display:none;}
+.eco-panel.active{display:block;}
+.eco-def{border-radius:16px;padding:14px 16px;margin-bottom:12px;}
+.bio-def{background:linear-gradient(135deg,#e8fdf1,#d5f5e3);border-left:5px solid var(--green);}
+.abio-def{background:linear-gradient(135deg,#e8f4ff,#d6eaf8);border-left:5px solid var(--blue);}
+.eco-def h3{font-family:'Fredoka One',cursive;font-size:17px;margin-bottom:4px;}
+.bio-def h3{color:var(--green2);}
+.abio-def h3{color:var(--blue2);}
+.eco-def p{font-size:13px;color:var(--muted);line-height:1.5;}
+.eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.eco-item{background:var(--white);border-radius:14px;padding:14px 10px;text-align:center;box-shadow:var(--shadow);}
+.eco-ico{font-size:34px;margin-bottom:6px;}
+.eco-name{font-family:'Fredoka One',cursive;font-size:14px;color:var(--text);margin-bottom:3px;}
+.eco-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+.curiosidad-box{background:linear-gradient(135deg,#fff9db,#fff3cd);border-radius:14px;padding:13px 15px;border-left:4px solid var(--yellow);font-size:13px;color:#7a5700;line-height:1.5;margin-bottom:4px;}
+
+/* ===== QUIZ ===== */
+#s-quiz{background:var(--bg);}
+.quiz-prog-wrap{padding:12px 16px 0;flex-shrink:0;}
+.quiz-dots{display:flex;gap:5px;margin-bottom:6px;}
+.qdot{height:8px;border-radius:4px;background:#dfe6e9;transition:background .3s,width .3s;flex:1;}
+.qdot.done{background:var(--green);}
+.qdot.curr{background:var(--yellow);}
+.quiz-meta{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);}
+.quiz-meta span:last-child{color:var(--orange);font-size:15px;}
+.quiz-card{background:var(--white);border-radius:20px;margin:14px 16px 0;padding:20px;box-shadow:var(--shadow);}
+.q-num{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.q-text{font-family:'Fredoka One',cursive;font-size:18px;color:var(--text);line-height:1.3;}
+.q-opts{padding:12px 16px 0;display:flex;flex-direction:column;gap:9px;}
+.q-opt{
+  background:var(--white);border-radius:14px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  border:2.5px solid #e0e0e0;cursor:pointer;
+  font-size:14px;font-weight:700;
+  transition:border-color .2s,background .2s,transform .1s;
+}
+.q-opt:active:not(.disabled){transform:scale(0.98);}
+.q-opt:hover:not(.disabled){border-color:#b2bec3;background:#f8f9fa;}
+.q-opt.correct{border-color:var(--green);background:#e8fdf1;color:var(--green2);}
+.q-opt.wrong{border-color:var(--red);background:#fff0f0;color:var(--red);}
+.q-opt.disabled{cursor:default;}
+.opt-letter{
+  width:30px;height:30px;border-radius:50%;
+  background:#f1f2f6;display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;font-size:14px;flex-shrink:0;
+}
+.correct .opt-letter{background:var(--green);color:#fff;}
+.wrong .opt-letter{background:var(--red);color:#fff;}
+.q-fb{margin:10px 16px 0;padding:13px 16px;border-radius:14px;font-size:13px;font-weight:700;line-height:1.5;display:none;}
+.q-fb.show{display:block;}
+.q-fb.ok{background:#e8fdf1;color:var(--green2);border:2px solid var(--green);}
+.q-fb.bad{background:#fff0f0;color:var(--red);border:2px solid var(--red);}
+.btn-next{
+  display:none;margin:12px 16px 0;
+  background:linear-gradient(135deg,var(--orange),#e55a00);
+  color:#fff;border:none;border-radius:50px;
+  font-family:'Fredoka One',cursive;font-size:18px;
+  padding:14px;cursor:pointer;text-align:center;
+  box-shadow:0 5px 0 rgba(200,70,0,0.3);
+  transition:transform .1s,box-shadow .1s;
+}
+.btn-next:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(200,70,0,0.3);}
+/* result */
+.quiz-result{display:none;flex-direction:column;align-items:center;padding:32px 24px;text-align:center;}
+.r-trophy{font-size:80px;animation:bounce 1.5s ease-in-out infinite;margin-bottom:12px;}
+.r-title{font-family:'Fredoka One',cursive;font-size:28px;color:var(--text);margin-bottom:6px;}
+.r-sub{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:20px;max-width:280px;}
+.r-score{font-family:'Fredoka One',cursive;font-size:52px;color:var(--green);margin-bottom:4px;}
+.r-of{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:24px;}
+.btn-retry{display:block;background:#f1f2f6;color:var(--text);border:none;border-radius:50px;font-family:'Fredoka One',cursive;font-size:17px;padding:13px 32px;cursor:pointer;margin-bottom:10px;}
+.btn-menu-r{display:block;width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:50px;font-family:'Fredoka One',cursive;font-size:17px;padding:13px;cursor:pointer;}
+
+/* ===== DRAG ===== */
+#s-drag{background:var(--bg);}
+.drag-tip{background:linear-gradient(135deg,#f0eeff,#e0d9ff);border-radius:14px;margin:14px 16px 0;padding:12px 14px;font-size:13px;color:var(--purple);font-weight:700;line-height:1.5;}
+.drop-zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 0;}
+.drop-zone{
+  background:var(--white);border-radius:16px;min-height:140px;padding:10px;
+  border:2.5px dashed #dfe6e9;
+  transition:border-color .2s,background .2s;
+}
+.drop-zone h3{font-family:'Fredoka One',cursive;font-size:14px;text-align:center;padding-bottom:8px;margin-bottom:8px;border-bottom:2px solid #f1f2f6;}
+.dz-bio h3{color:var(--green2);}
+.dz-abio h3{color:var(--blue2);}
+.drop-zone.over{border-color:var(--yellow);background:#fff9db;}
+.placed-card{
+  display:flex;align-items:center;gap:6px;
+  background:#f8f9fa;border-radius:10px;padding:7px 10px;
+  font-size:12px;font-weight:700;margin-bottom:6px;
+  cursor:pointer;border-left:3px solid transparent;
+  transition:opacity .15s;
+}
+.placed-card:hover{opacity:0.75;}
+.placed-card.bio-p{border-color:var(--green);}
+.placed-card.abio-p{border-color:var(--blue);}
+.pool-section{padding:12px 16px 0;}
+.pool-section h3{font-family:'Fredoka One',cursive;font-size:16px;color:var(--text);margin-bottom:10px;}
+.pool-flex{display:flex;flex-wrap:wrap;gap:8px;}
+.drag-pill{
+  background:var(--white);border:2.5px solid #dfe6e9;border-radius:50px;
+  padding:8px 14px;font-size:13px;font-weight:800;
+  display:flex;align-items:center;gap:6px;cursor:pointer;
+  transition:transform .1s,border-color .2s,box-shadow .1s;
+  box-shadow:var(--shadow);
+}
+.drag-pill:active{transform:scale(0.96);}
+.drag-pill.selected{border-color:var(--yellow);background:#fff9db;box-shadow:0 0 0 3px rgba(249,202,36,0.3);}
+.drag-pill.gone{opacity:0.35;pointer-events:none;}
+.btn-check{
+  display:block;margin:14px 16px 0;
+  background:linear-gradient(135deg,var(--purple),#4a34c9);
+  color:#fff;border:none;border-radius:50px;
+  font-family:'Fredoka One',cursive;font-size:18px;
+  padding:14px;cursor:pointer;text-align:center;
+  box-shadow:0 5px 0 rgba(108,92,231,0.4);
+  transition:transform .1s,box-shadow .1s;
+}
+.btn-check:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(108,92,231,0.4);}
+.drag-fb{margin:12px 16px 0;padding:13px 16px;border-radius:14px;font-size:13px;font-weight:700;line-height:1.5;display:none;}
+.drag-fb.show{display:block;}
+.drag-fb.ok{background:#e8fdf1;color:var(--green2);border:2px solid var(--green);}
+.drag-fb.warn{background:#fff9db;color:#7a5700;border:2px solid var(--yellow);}
+.btn-drag-reset{display:block;margin:10px 16px 0;background:#f1f2f6;color:var(--muted);border:none;border-radius:50px;font-family:'Fredoka One',cursive;font-size:16px;padding:12px;cursor:pointer;text-align:center;}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{
+  display:flex;background:var(--white);
+  border-top:2px solid #f1f2f6;
+  padding:6px 0 8px;flex-shrink:0;
+  box-shadow:0 -4px 16px rgba(0,0,0,0.06);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:none;border:none;cursor:pointer;padding:4px 0;
+  color:#b2bec3;transition:color .2s;
+}
+.nav-btn.active{color:var(--blue);}
+.nav-ico{font-size:22px;line-height:1;}
+.nav-lbl{font-size:10px;font-weight:800;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- SPLASH -->
+<div id="s-splash" class="screen active">
+  <div class="splash-circle">🌍</div>
+  <div class="splash-title">EcoAprendizaje</div>
+  <div class="splash-sub">Ciencias Naturales</div>
+  <div class="splash-grade">📚 Grado 6° · Básica Primaria</div>
+  <button class="btn-splash" onclick="go('menu')">¡Empezar! 🚀</button>
+</div>
+
+<!-- MENU -->
+<div id="s-menu" class="screen">
+  <div class="menu-top">
+    <div class="menu-greeting">¡Hola, Explorador! 👋</div>
+    <div class="menu-title">¿Qué aprendemos hoy?</div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+    <div class="prog-txt" id="prog-txt">Progreso: 0% completado</div>
+  </div>
+  <div class="menu-body">
+    <div class="menu-grid">
+      <button class="menu-card mc-water" onclick="go('agua')">
+        <span class="mc-icon">🌊</span>
+        <div class="mc-label">El Ciclo del Agua</div>
+        <span class="mc-tag tag-blue">4 etapas</span>
+      </button>
+      <button class="menu-card mc-eco" onclick="go('eco')">
+        <span class="mc-icon">🌿</span>
+        <div class="mc-label">Factores Bióticos y Abióticos</div>
+        <span class="mc-tag tag-green">Ecosistemas</span>
+      </button>
+      <button class="menu-card mc-quiz" onclick="startQuiz()">
+        <span class="mc-icon">⚡</span>
+        <div class="mc-label">Quiz Interactivo</div>
+        <span class="mc-tag tag-yellow">8 preguntas</span>
+      </button>
+      <button class="menu-card mc-drag" onclick="go('drag')">
+        <span class="mc-icon">🎯</span>
+        <div class="mc-label">Clasifica los Factores</div>
+        <span class="mc-tag tag-purple">Actividad</span>
+      </button>
+    </div>
+    <div class="menu-tip">💡 <strong>Consejo:</strong> Empieza leyendo el contenido de cada tema antes de hacer las actividades. ¡Así te irá mejor en el quiz!</div>
+  </div>
+</div>
+
+<!-- CICLO DEL AGUA -->
+<div id="s-agua" class="screen">
+  <div class="top-header">
+    <button class="btn-back" onclick="go('menu')">←</button>
+    <span class="header-title">El Ciclo del Agua</span>
+    <span class="header-badge">🌊 Tema 1</span>
+  </div>
+  <div class="scroll-body">
+    <div class="agua-banner">
+      <span class="banner-chip">Ciencias Naturales · Grado 6°</span>
+      <p>El agua realiza un viaje continuo en la naturaleza. Cambia de forma, pero <strong>¡nunca desaparece!</strong> Conoce sus 4 etapas.</p>
+    </div>
+    <div class="cycle-svg-wrap">
+      <svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#87ceeb"/>
+            <stop offset="100%" stop-color="#e0f7fa"/>
+          </linearGradient>
+          <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4fc3f7"/>
+            <stop offset="100%" stop-color="#0277bd"/>
+          </linearGradient>
+        </defs>
+        <!-- sky -->
+        <rect width="360" height="230" fill="url(#skyGrad)" rx="16"/>
+        <!-- ground -->
+        <rect x="0" y="178" width="360" height="52" fill="#388e3c" rx="0"/>
+        <rect x="0" y="196" width="360" height="34" fill="#2e7d32"/>
+        <!-- water -->
+        <ellipse cx="75" cy="186" rx="72" ry="14" fill="url(#waterGrad)" opacity="0.9"/>
+        <!-- mountain -->
+        <polygon points="240,178 290,88 340,178" fill="#546e7a"/>
+        <polygon points="258,178 290,108 322,178" fill="#607d8b"/>
+        <polygon points="278,135 290,108 302,135" fill="#eceff1"/>
+        <!-- sun -->
+        <circle cx="310" cy="35" r="26" fill="#fdd835" opacity="0.95"/>
+        <circle cx="310" cy="35" r="20" fill="#ffee58"/>
+        <!-- sun rays -->
+        <g stroke="#fdd835" stroke-width="2" opacity="0.6">
+          <line x1="310" y1="2" x2="310" y2="8"/><line x1="310" y1="62" x2="310" y2="68"/>
+          <line x1="277" y1="35" x2="283" y2="35"/><line x1="337" y1="35" x2="343" y2="35"/>
+          <line x1="286" y1="11" x2="290" y2="15"/><line x1="330" y1="55" x2="334" y2="59"/>
+          <line x1="334" y1="11" x2="330" y2="15"/><line x1="290" y1="55" x2="286" y2="59"/>
+        </g>
+        <!-- evaporation arrows -->
+        <g opacity="0.85">
+          <line x1="50" y1="168" x2="42" y2="128" stroke="#ff8f00" stroke-width="2" stroke-dasharray="4,3"/>
+          <polygon points="42,125 38,135 46,135" fill="#ff8f00"/>
+          <line x1="72" y1="168" x2="67" y2="116" stroke="#ff8f00" stroke-width="2" stroke-dasharray="4,3"/>
+          <polygon points="67,113 63,123 71,123" fill="#ff8f00"/>
+          <line x1="95" y1="168" x2="92" y2="126" stroke="#ff8f00" stroke-width="2" stroke-dasharray="4,3"/>
+          <polygon points="92,123 88,133 96,133" fill="#ff8f00"/>
+        </g>
+        <text x="43" y="106" fill="#e65100" font-size="8.5" font-weight="bold" font-family="Nunito,sans-serif">EVAPORACIÓN</text>
+        <!-- cloud -->
+        <g transform="translate(120,42)">
+          <ellipse cx="35" cy="22" rx="34" ry="20" fill="#fff" opacity="0.97"/>
+          <ellipse cx="60" cy="20" rx="26" ry="18" fill="#f5f5f5"/>
+          <ellipse cx="14" cy="24" rx="20" ry="15" fill="#f5f5f5"/>
+          <ellipse cx="44" cy="10" rx="22" ry="16" fill="#fff"/>
+          <text x="18" y="46" fill="#455a64" font-size="8" font-weight="bold" font-family="Nunito,sans-serif">CONDENSACIÓN</text>
+        </g>
+        <!-- rain drops -->
+        <g fill="#1e88e5" opacity="0.9">
+          <ellipse cx="148" cy="96" rx="2.5" ry="5"/><ellipse cx="160" cy="103" rx="2.5" ry="5"/>
+          <ellipse cx="172" cy="95" rx="2.5" ry="5"/><ellipse cx="152" cy="112" rx="2.5" ry="5"/>
+          <ellipse cx="164" cy="118" rx="2.5" ry="5"/><ellipse cx="176" cy="110" rx="2.5" ry="5"/>
+        </g>
+        <text x="141" y="132" fill="#1565c0" font-size="8.5" font-weight="bold" font-family="Nunito,sans-serif">PRECIPITACIÓN</text>
+        <!-- escorrentía -->
+        <path d="M255 182 Q210 192 148 182" stroke="#2e7d32" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
+        <polygon points="145,179 140,182 145,185" fill="#2e7d32"/>
+        <text x="172" y="204" fill="#1b5e20" font-size="8.5" font-weight="bold" font-family="Nunito,sans-serif">ESCORRENTÍA</text>
+      </svg>
+    </div>
+    <div class="etapas-section">
+      <div class="section-title">Las 4 etapas del ciclo</div>
+      <div class="etapa-card etapa-ev">
+        <span class="etapa-ico">☀️</span>
+        <div>
+          <div class="etapa-name">Evaporación</div>
+          <div class="etapa-desc">El calor del sol calienta el agua de mares, ríos y lagos convirtiéndola en vapor. El agua no desaparece: ¡cambia de estado!</div>
+        </div>
+      </div>
+      <div class="etapa-card etapa-co">
+        <span class="etapa-ico">☁️</span>
+        <div>
+          <div class="etapa-name">Condensación</div>
+          <div class="etapa-desc">El vapor sube, se enfría y vuelve a ser líquido. Las gotitas forman las nubes y la niebla que vemos en el cielo.</div>
+        </div>
+      </div>
+      <div class="etapa-card etapa-pr">
+        <span class="etapa-ico">🌧️</span>
+        <div>
+          <div class="etapa-name">Precipitación</div>
+          <div class="etapa-desc">Las gotitas de las nubes se unen y caen como lluvia, nieve o granizo, devolviendo el agua a la superficie terrestre.</div>
+        </div>
+      </div>
+      <div class="etapa-card etapa-es">
+        <span class="etapa-ico">🏞️</span>
+        <div>
+          <div class="etapa-name">Escorrentía</div>
+          <div class="etapa-desc">El agua caída fluye por la superficie hacia ríos y mares, o se filtra por el suelo. Así el ciclo comienza de nuevo.</div>
+        </div>
+      </div>
+      <button class="btn-act" onclick="go('secuencia')">🎮 ¡Ordenar las etapas!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECUENCIA -->
+<div id="s-secuencia" class="screen">
+  <div class="top-header">
+    <button class="btn-back" onclick="go('agua')">←</button>
+    <span class="header-title">Ordenar el Ciclo</span>
+    <span class="header-badge">🎮 Actividad</span>
+  </div>
+  <div class="scroll-body">
+    <div class="seq-tip">👆 Arrastra las tarjetas para ordenar las etapas del ciclo del agua de la primera a la última.</div>
+    <div class="seq-board" id="seq-board"></div>
+    <button class="btn-verify" onclick="checkSeq()">✅ Verificar mi orden</button>
+    <div class="feedback-box" id="seq-fb"></div>
+    <button class="btn-reset" id="btn-seq-reset" onclick="initSeq()" style="display:none">🔄 Intentar de nuevo</button>
+  </div>
+</div>
+
+<!-- ECO FACTORES -->
+<div id="s-eco" class="screen">
+  <div class="top-header">
+    <button class="btn-back" onclick="go('menu')">←</button>
+    <span class="header-title">Factores del Ecosistema</span>
+    <span class="header-badge">🌿 Tema 2</span>
+  </div>
+  <div class="scroll-body">
+    <div class="eco-banner">
+      <span class="banner-chip" style="background:rgba(255,255,255,0.3);color:#fff;">Ecosistemas · Grado 6°</span>
+      <p style="font-size:13px;color:rgba(255,255,255,0.95);font-weight:600;margin-top:6px;line-height:1.5;">En cada ecosistema hay dos tipos de factores. Explora los <strong>Bióticos</strong> (con vida) y los <strong>Abióticos</strong> (sin vida).</p>
+    </div>
+    <div class="eco-tabs">
+      <button class="eco-tab active-bio" id="tab-bio" onclick="ecoTab('bio')">🐾 Bióticos</button>
+      <button class="eco-tab" id="tab-abio" onclick="ecoTab('abio')">💧 Abióticos</button>
+    </div>
+    <div class="eco-panel active" id="ep-bio">
+      <div class="eco-def bio-def">
+        <h3>Factores Bióticos</h3>
+        <p>Son todos los <strong>seres vivos</strong> que habitan un ecosistema. Tienen vida, respiran, crecen y se reproducen.</p>
+      </div>
+      <div class="eco-grid">
+        <div class="eco-item"><div class="eco-ico">🐻</div><div class="eco-name">Animales</div><div class="eco-desc">Se desplazan y obtienen energía de otros seres</div></div>
+        <div class="eco-item"><div class="eco-ico">🌱</div><div class="eco-name">Plantas</div><div class="eco-desc">Producen alimento con la luz solar (fotosíntesis)</div></div>
+        <div class="eco-item"><div class="eco-ico">🍄</div><div class="eco-name">Hongos</div><div class="eco-desc">Descomponen la materia orgánica en nutrientes</div></div>
+        <div class="eco-item"><div class="eco-ico">🦠</div><div class="eco-name">Bacterias</div><div class="eco-desc">Microorganismos esenciales para el ecosistema</div></div>
+      </div>
+      <div class="curiosidad-box">💡 <strong>¿Sabías que?</strong> ¡Los seres humanos también somos factores bióticos! Formamos parte del ecosistema y lo afectamos con nuestras acciones diarias.</div>
+      <button class="btn-act green" onclick="go('drag')">🎯 ¡Clasificar factores!</button>
+    </div>
+    <div class="eco-panel" id="ep-abio">
+      <div class="eco-def abio-def">
+        <h3>Factores Abióticos</h3>
+        <p>Son los elementos <strong>sin vida</strong> del ecosistema. Son indispensables para que los seres vivos existan.</p>
+      </div>
+      <div class="eco-grid">
+        <div class="eco-item"><div class="eco-ico">💧</div><div class="eco-name">Agua</div><div class="eco-desc">Disolvente universal, esencial para la vida</div></div>
+        <div class="eco-item"><div class="eco-ico">🌬️</div><div class="eco-name">Aire</div><div class="eco-desc">Aporta oxígeno y CO₂ para respirar y fotosintetizar</div></div>
+        <div class="eco-item"><div class="eco-ico">🪨</div><div class="eco-name">Suelo</div><div class="eco-desc">Sustento y fuente de nutrientes para las plantas</div></div>
+        <div class="eco-item"><div class="eco-ico">☀️</div><div class="eco-name">Luz Solar</div><div class="eco-desc">Fuente de energía para la fotosíntesis</div></div>
+        <div class="eco-item" style="grid-column:1/-1"><div class="eco-ico">🌡️</div><div class="eco-name">Temperatura</div><div class="eco-desc">Regula los procesos vitales de todos los seres vivos</div></div>
+      </div>
+      <div class="curiosidad-box" style="border-color:#3498db;background:linear-gradient(135deg,#e8f4ff,#d6eaf8);color:#1a5276;">💡 <strong>¿Sabías que?</strong> Si eliminamos un solo factor abiótico como el agua, ningún ser vivo podría sobrevivir en ese ecosistema.</div>
+      <button class="btn-act" style="background:linear-gradient(135deg,#3498db,#2980b9);box-shadow:0 5px 0 rgba(41,128,185,0.4);" onclick="go('drag')">🎯 ¡Clasificar factores!</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="s-quiz" class="screen">
+  <div class="top-header">
+    <button class="btn-back" onclick="go('menu')">←</button>
+    <span class="header-title">Quiz Interactivo</span>
+  </div>
+  <div class="scroll-body" id="quiz-body">
+    <div id="quiz-playing">
+      <div class="quiz-prog-wrap">
+        <div class="quiz-dots" id="quiz-dots"></div>
+        <div class="quiz-meta"><span id="q-label">Pregunta 1 de 8</span><span id="q-pts">0 pts</span></div>
+      </div>
+      <div class="quiz-card"><div class="q-num" id="q-num"></div><div class="q-text" id="q-text"></div></div>
+      <div class="q-opts" id="q-opts"></div>
+      <div class="q-fb" id="q-fb"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">Siguiente →</button>
+    </div>
+    <div class="quiz-result" id="quiz-result">
+      <div class="r-trophy" id="r-trophy"></div>
+      <div class="r-title" id="r-title"></div>
+      <div class="r-sub" id="r-sub"></div>
+      <div class="r-score" id="r-score"></div>
+      <div class="r-of" id="r-of"></div>
+      <button class="btn-retry" onclick="startQuiz()">🔄 Intentar de nuevo</button>
+      <button class="btn-menu-r" onclick="go('menu')">← Volver al menú</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAG AND DROP -->
+<div id="s-drag" class="screen">
+  <div class="top-header">
+    <button class="btn-back" onclick="go('menu')">←</button>
+    <span class="header-title">Clasificar Factores</span>
+    <span class="header-badge">🎯 Actividad</span>
+  </div>
+  <div class="scroll-body">
+    <div class="drag-tip">👆 Toca una tarjeta para seleccionarla (se pondrá amarilla), luego toca la zona donde debe ir: ¿Biótico o Abiótico?</div>
+    <div class="drop-zones">
+      <div class="drop-zone dz-bio" id="zone-bio" onclick="placeCard('bio')">
+        <h3>🐾 Biótico<br><small style="font-size:10px;font-weight:400;">Con vida</small></h3>
+        <div id="placed-bio"></div>
+      </div>
+      <div class="drop-zone dz-abio" id="zone-abio" onclick="placeCard('abio')">
+        <h3>💧 Abiótico<br><small style="font-size:10px;font-weight:400;">Sin vida</small></h3>
+        <div id="placed-abio"></div>
+      </div>
+    </div>
+    <div class="pool-section">
+      <h3>Tarjetas disponibles:</h3>
+      <div class="pool-flex" id="pool-grid"></div>
+    </div>
+    <button class="btn-check" onclick="checkDrag()">🔍 Verificar clasificación</button>
+    <div class="drag-fb" id="drag-fb"></div>
+    <button class="btn-drag-reset" onclick="initDrag()">🔄 Reiniciar actividad</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV (shown on non-splash screens) -->
+<div class="bottom-nav" id="bottom-nav" style="display:none">
+  <button class="nav-btn" id="nav-menu" onclick="go('menu')"><span class="nav-ico">🏠</span><span class="nav-lbl">Inicio</span></button>
+  <button class="nav-btn" id="nav-agua" onclick="go('agua')"><span class="nav-ico">🌊</span><span class="nav-lbl">Ciclo</span></button>
+  <button class="nav-btn" id="nav-eco" onclick="go('eco')"><span class="nav-ico">🌿</span><span class="nav-lbl">Ecosistema</span></button>
+  <button class="nav-btn" id="nav-quiz" onclick="startQuiz()"><span class="nav-ico">⚡</span><span class="nav-lbl">Quiz</span></button>
+  <button class="nav-btn" id="nav-drag" onclick="go('drag')"><span class="nav-ico">🎯</span><span class="nav-lbl">Clasifica</span></button>
+</div>
+
+</div><!-- #app -->
+<script>
+/* ---- NAV ---- */
+const navScreens = ['menu','agua','eco','quiz','drag'];
+let completed = new Set();
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  document.getElementById('bottom-nav').style.display = id==='splash'?'none':'flex';
+  navScreens.forEach(n=>{
+    const b=document.getElementById('nav-'+n);
+    if(b) b.classList.toggle('active',n===id);
+  });
+  if(id==='secuencia') initSeq();
+  if(id==='drag') initDrag();
+  updateProg();
+}
+function updateProg(){
+  const p=Math.min(100,completed.size*25);
+  document.getElementById('prog-bar').style.width=p+'%';
+  document.getElementById('prog-txt').textContent='Progreso: '+p+'% completado';
+}
+
+/* ---- ECO TABS ---- */
+function ecoTab(t){
+  document.getElementById('tab-bio').className='eco-tab'+(t==='bio'?' active-bio':'');
+  document.getElementById('tab-abio').className='eco-tab'+(t==='abio'?' active-abio':'');
+  document.getElementById('ep-bio').className='eco-panel'+(t==='bio'?' active':'');
+  document.getElementById('ep-abio').className='eco-panel'+(t==='abio'?' active':'');
+}
+
+/* ---- SECUENCIA ---- */
+const seqData=[
+  {id:'ev',emoji:'☀️',text:'Evaporación',order:1},
+  {id:'co',emoji:'☁️',text:'Condensación',order:2},
+  {id:'pr',emoji:'🌧️',text:'Precipitación',order:3},
+  {id:'es',emoji:'🏞️',text:'Escorrentía',order:4}
+];
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+let seqOrder=[];
+let dragSrc=null;
+function initSeq(){
+  seqOrder=shuffle(seqData);
+  const board=document.getElementById('seq-board');
+  board.innerHTML='';
+  seqOrder.forEach((item,i)=>{
+    const el=document.createElement('div');
+    el.className='seq-item';
+    el.dataset.id=item.id;
+    el.draggable=true;
+    el.innerHTML=`<span class="seq-num">${i+1}</span><span class="seq-emoji">${item.emoji}</span><span class="seq-txt">${item.text}</span>`;
+    el.addEventListener('dragstart',e=>{dragSrc=i;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over');});
+    el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+    el.addEventListener('drop',e=>{
+      e.preventDefault();el.classList.remove('drag-over');
+      const items=[...board.querySelectorAll('.seq-item')];
+      const toIdx=items.indexOf(el);
+      if(dragSrc===null||dragSrc===toIdx)return;
+      const moving=items[dragSrc];
+      toIdx<dragSrc?board.insertBefore(moving,el):board.insertBefore(moving,el.nextSibling);
+      board.querySelectorAll('.seq-item').forEach((e,idx)=>e.querySelector('.seq-num').textContent=idx+1);
+      seqOrder=[...board.querySelectorAll('.seq-item')].map(el=>seqData.find(s=>s.id===el.dataset.id));
+      dragSrc=null;
+    });
+    // touch support
+    let touchStartY=0,touchEl=null;
+    el.addEventListener('touchstart',e=>{touchStartY=e.touches[0].clientY;touchEl=el;dragSrc=i;el.style.opacity='0.6';},{passive:true});
+    el.addEventListener('touchend',e=>{
+      el.style.opacity='1';
+      const touch=e.changedTouches[0];
+      const target=document.elementFromPoint(touch.clientX,touch.clientY);
+      const destItem=target?target.closest('.seq-item'):null;
+      if(destItem&&destItem!==el){
+        const items=[...board.querySelectorAll('.seq-item')];
+        const toIdx=items.indexOf(destItem);
+        toIdx<dragSrc?board.insertBefore(el,destItem):board.insertBefore(el,destItem.nextSibling);
+        board.querySelectorAll('.seq-item').forEach((e,idx)=>e.querySelector('.seq-num').textContent=idx+1);
+        seqOrder=[...board.querySelectorAll('.seq-item')].map(e=>seqData.find(s=>s.id===e.dataset.id));
+      }
+      dragSrc=null;
+    },{passive:true});
+    board.appendChild(el);
+  });
+  const fb=document.getElementById('seq-fb');
+  fb.className='feedback-box';fb.textContent='';
+  document.getElementById('btn-seq-reset').style.display='none';
+  document.querySelectorAll('.seq-item').forEach(e=>e.classList.remove('correct','wrong'));
+}
+function checkSeq(){
+  const items=[...document.querySelectorAll('#seq-board .seq-item')];
+  const cur=items.map(el=>seqData.find(s=>s.id===el.dataset.id));
+  let ok=true;
+  cur.forEach((item,i)=>{
+    items[i].classList.remove('correct','wrong');
+    item.order===i+1?items[i].classList.add('correct'):(items[i].classList.add('wrong'),ok=false);
+  });
+  const fb=document.getElementById('seq-fb');
+  if(ok){
+    fb.className='feedback-box fb-ok show';
+    fb.textContent='✅ ¡Excelente! Ordenaste correctamente las 4 etapas del ciclo del agua. ¡Eres un científico!';
+    completed.add('seq');updateProg();
+  } else {
+    fb.className='feedback-box fb-bad show';
+    fb.textContent='❌ Algunas etapas están en el orden incorrecto. Recuerda: Sol calienta → Vapor sube y forma nubes → Cae como lluvia → Fluye hacia los ríos.';
+  }
+  document.getElementById('btn-seq-reset').style.display='block';
+}
+
+/* ---- QUIZ ---- */
+const qData=[
+  {q:'¿Qué proceso convierte el agua líquida en vapor de agua?',opts:['Condensación','Evaporación','Precipitación','Escorrentía'],ans:1,exp:'La evaporación ocurre cuando el calor del sol convierte el agua líquida en vapor. ¡El agua no desaparece, cambia de estado!'},
+  {q:'¿Qué son los factores bióticos de un ecosistema?',opts:['Elementos sin vida como el agua y el suelo','Todos los seres vivos que habitan el ecosistema','Solo los animales grandes','El clima y el suelo'],ans:1,exp:'Los factores bióticos son todos los seres vivos: animales, plantas, hongos, bacterias y también los seres humanos.'},
+  {q:'¿En qué etapa del ciclo del agua se forman las nubes?',opts:['Evaporación','Escorrentía','Condensación','Precipitación'],ans:2,exp:'En la condensación, el vapor de agua sube, se enfría y las moléculas se unen formando pequeñas gotitas que crean las nubes.'},
+  {q:'¿Cuál de estos es un factor ABIÓTICO?',opts:['Un árbol','Un conejo','El agua','Una bacteria'],ans:2,exp:'El agua es abiótica porque no tiene vida propia. Los factores abióticos son los elementos sin vida del ecosistema.'},
+  {q:'¿Los seres humanos son factores bióticos?',opts:['Sí, somos seres vivos','No, no vivimos en ecosistemas','Solo los que viven en el campo','No, solo los animales lo son'],ans:0,exp:'¡Sí! Los seres humanos somos factores bióticos porque somos seres vivos que habitamos y afectamos los ecosistemas.'},
+  {q:'¿Qué ocurre durante la precipitación?',opts:['El agua se evapora','El vapor forma nubes','El agua cae en forma de lluvia o nieve','El agua corre hacia los ríos'],ans:2,exp:'En la precipitación, las gotitas de las nubes se unen y caen a la Tierra en forma de lluvia, nieve o granizo.'},
+  {q:'¿Cuál NO es un factor abiótico?',opts:['Temperatura','Luz solar','Un hongo','Suelo'],ans:2,exp:'El hongo es un ser vivo, por eso es biótico. La temperatura, la luz solar y el suelo son factores abióticos.'},
+  {q:'¿Qué etapa ocurre cuando el agua fluye por la superficie hacia los ríos?',opts:['Condensación','Precipitación','Evaporación','Escorrentía'],ans:3,exp:'La escorrentía es el flujo del agua sobre la superficie terrestre hacia ríos, lagos y mares, completando el ciclo.'},
+];
+let qIdx=0,qPts=0;
+function startQuiz(){
+  qIdx=0;qPts=0;
+  document.getElementById('quiz-playing').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  go('quiz');
+  renderQ();
+}
+function renderQ(){
+  const q=qData[qIdx];
+  const dots=document.getElementById('quiz-dots');
+  dots.innerHTML=qData.map((_,i)=>`<div class="qdot ${i<qIdx?'done':i===qIdx?'curr':''}"></div>`).join('');
+  document.getElementById('q-label').textContent='Pregunta '+(qIdx+1)+' de '+qData.length;
+  document.getElementById('q-pts').textContent=qPts+' pts';
+  document.getElementById('q-num').textContent='Pregunta '+(qIdx+1);
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-fb').className='q-fb';
+  document.getElementById('q-fb').textContent='';
+  const btn=document.getElementById('btn-next');
+  btn.style.display='none';
+  const opts=document.getElementById('q-opts');
+  const L=['A','B','C','D'];
+  opts.innerHTML=q.opts.map((o,i)=>
+    `<div class="q-opt" onclick="ansQ(${i})"><span class="opt-letter">${L[i]}</span>${o}</div>`
+  ).join('');
+}
+function ansQ(i){
+  const q=qData[qIdx];
+  if(document.querySelector('.q-opt.correct,.q-opt.wrong'))return;
+  document.querySelectorAll('.q-opt').forEach(e=>e.classList.add('disabled'));
+  const opts=document.querySelectorAll('.q-opt');
+  opts[q.ans].classList.add('correct');
+  const fb=document.getElementById('q-fb');
+  if(i===q.ans){qPts+=10;fb.className='q-fb ok show';fb.textContent='✅ ¡Correcto! '+q.exp;}
+  else{opts[i].classList.add('wrong');fb.className='q-fb bad show';fb.textContent='❌ '+q.exp;}
+  document.getElementById('q-pts').textContent=qPts+' pts';
+  const btn=document.getElementById('btn-next');
+  btn.style.display='block';
+  btn.textContent=qIdx<qData.length-1?'Siguiente →':'Ver mis resultados 🏆';
+}
+function nextQ(){
+  qIdx++;
+  if(qIdx>=qData.length) showResult();
+  else renderQ();
+}
+function showResult(){
+  document.getElementById('quiz-playing').style.display='none';
+  const r=document.getElementById('quiz-result');
+  r.style.display='flex';
+  const pct=Math.round(qPts/(qData.length*10)*100);
+  document.getElementById('r-score').textContent=qPts;
+  document.getElementById('r-of').textContent='de '+(qData.length*10)+' puntos posibles';
+  if(pct>=80){document.getElementById('r-trophy').textContent='🏆';document.getElementById('r-title').textContent='¡Eres un experto!';document.getElementById('r-sub').textContent='¡Fantástico! Demostraste un excelente dominio del ciclo del agua y los ecosistemas.';}
+  else if(pct>=50){document.getElementById('r-trophy').textContent='🌟';document.getElementById('r-title').textContent='¡Muy bien!';document.getElementById('r-sub').textContent='¡Buen trabajo! Repasa algunos temas y vuelve a intentarlo para mejorar tu puntaje.';}
+  else{document.getElementById('r-trophy').textContent='📚';document.getElementById('r-title').textContent='¡Sigue estudiando!';document.getElementById('r-sub').textContent='Revisa los contenidos del ciclo del agua y los factores del ecosistema. ¡Tú puedes!';}
+  completed.add('quiz');updateProg();
+}
+
+/* ---- DRAG & DROP ---- */
+const dragData=[
+  {id:'perro',emoji:'🐕',text:'Perro',tipo:'bio'},
+  {id:'agua',emoji:'💧',text:'Agua',tipo:'abio'},
+  {id:'planta',emoji:'🌿',text:'Planta',tipo:'bio'},
+  {id:'sol',emoji:'☀️',text:'Luz solar',tipo:'abio'},
+  {id:'hongo',emoji:'🍄',text:'Hongo',tipo:'bio'},
+  {id:'suelo',emoji:'🪨',text:'Suelo',tipo:'abio'},
+  {id:'mariposa',emoji:'🦋',text:'Mariposa',tipo:'bio'},
+  {id:'aire',emoji:'🌬️',text:'Aire',tipo:'abio'},
+  {id:'bacteria',emoji:'🦠',text:'Bacteria',tipo:'bio'},
+  {id:'temp',emoji:'🌡️',text:'Temperatura',tipo:'abio'},
+];
+let dState={},selCard=null;
+function initDrag(){
+  dState={};selCard=null;
+  document.getElementById('placed-bio').innerHTML='';
+  document.getElementById('placed-abio').innerHTML='';
+  document.getElementById('drag-fb').className='drag-fb';
+  document.getElementById('drag-fb').textContent='';
+  const pool=document.getElementById('pool-grid');
+  pool.innerHTML=shuffle(dragData).map(item=>
+    `<div class="drag-pill" id="dp-${item.id}" onclick="selPill('${item.id}')">${item.emoji} ${item.text}</div>`
+  ).join('');
+  // prevent zone clicks from triggering when clicking sub-elements in drop zones
+  document.getElementById('zone-bio').onclick=e=>{if(!e.target.closest('.placed-card'))placeCard('bio');};
+  document.getElementById('zone-abio').onclick=e=>{if(!e.target.closest('.placed-card'))placeCard('abio');};
+}
+function selPill(id){
+  if(dState[id])return;
+  selCard=id;
+  document.querySelectorAll('.drag-pill').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('dp-'+id).classList.add('selected');
+}
+function placeCard(zone){
+  if(!selCard)return;
+  const item=dragData.find(i=>i.id===selCard);
+  if(!item||dState[selCard]){selCard=null;return;}
+  dState[selCard]=zone;
+  document.getElementById('dp-'+selCard).classList.add('gone');
+  document.getElementById('dp-'+selCard).classList.remove('selected');
+  const zEl=document.getElementById('placed-'+zone);
+  const cid=selCard;
+  const p=document.createElement('div');
+  p.className='placed-card '+(zone==='bio'?'bio-p':'abio-p');
+  p.dataset.id=cid;
+  p.innerHTML=`${item.emoji} ${item.text} <span style="margin-left:auto;color:#b2bec3;font-size:11px;">✕</span>`;
+  p.onclick=()=>returnCard(cid,p,zone);
+  zEl.appendChild(p);
+  selCard=null;
+}
+function returnCard(id,el,zone){
+  delete dState[id];
+  el.remove();
+  const pill=document.getElementById('dp-'+id);
+  if(pill){pill.classList.remove('gone');pill.classList.remove('selected');}
+}
+function checkDrag(){
+  const total=dragData.length;
+  const placed=Object.keys(dState).length;
+  const fb=document.getElementById('drag-fb');
+  if(placed<total){fb.className='drag-fb warn show';fb.textContent='⚠️ Faltan '+(total-placed)+' tarjetas por clasificar. ¡Coloca todas antes de verificar!';return;}
+  let correct=0;
+  dragData.forEach(item=>{if(dState[item.id]===item.tipo)correct++;});
+  if(correct===total){
+    fb.className='drag-fb ok show';
+    fb.textContent='🎉 ¡Perfecto! Clasificaste los '+total+' factores correctamente. ¡Eres un experto en ecosistemas!';
+    completed.add('drag');updateProg();
+  } else {
+    fb.className='drag-fb warn show';
+    fb.textContent='🔄 '+correct+' de '+total+' correctos. Recuerda: Bióticos = seres vivos (animales, plantas, hongos, bacterias). Abióticos = sin vida (agua, aire, suelo, luz, temperatura).';
+  }
+}
+</script>
+</body>
+</html>
